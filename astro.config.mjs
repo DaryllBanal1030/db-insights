@@ -30,6 +30,14 @@ import remarkHighlight from './src/lib/remark-highlight.mjs';
 export default defineConfig({
   site: 'https://db-insights.vercel.app',
   adapter: vercel(),
+  // Old post addresses that moved. Each keeps working and forwards to the
+  // new one (a permanent redirect), so shared links never break.
+  redirects: {
+    // Naga City map: re-dated from Nov 30 to Dec 1, 2026 (when it actually
+    // went up on LinkedIn).
+    '/spatial/2026-11-30-naga-34th-huc': '/spatial/2026-12-01-naga-34th-huc/',
+    '/spatial/2026-11-30-naga-34th-huc/': '/spatial/2026-12-01-naga-34th-huc/',
+  },
   integrations: [sitemap()],
   markdown: {
     remarkPlugins: [remarkHighlight],
