@@ -49,10 +49,10 @@ const next = sections
             {next.map((item) => (
               <a
                 href={item.href}
-                class="inline-flex min-h-11 items-center gap-2 underline-offset-4 transition-colors hover:text-text hover:underline"
+                class="group inline-flex min-h-11 items-center gap-2 transition-colors hover:text-text"
               >
                 <span class:list={["h-1.5 w-1.5 rounded-full", item.dot]} aria-hidden="true" />
-                {item.text}
+                <span class="link-draw">{item.text}</span>
               </a>
             ))}
           </p>

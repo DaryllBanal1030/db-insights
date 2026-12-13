@@ -22,11 +22,13 @@ import FeaturedWork from "../components/FeaturedWork.astro";
 import Experience from "../components/Experience.astro";
 import SkillsCredentials from "../components/SkillsCredentials.astro";
 import Contact from "../components/Contact.astro";
-import { BRAND } from "../lib/hub";
+import { BRAND, FOLLOW_LINKS } from "../lib/hub";
+import NewTabNote from "../components/NewTabNote.astro";
 
 // The frontmatter runs at build time, so it can check the file system. Until
 // public/daryll.jpg exists the photo slot is left out (never a broken image).
 const hasPhoto = existsSync("public/daryll.jpg");
+const linkedin = FOLLOW_LINKS.find((link) => link.platform === "LinkedIn")!;
 ---
 
 <BaseLayout
@@ -50,6 +52,25 @@ const hasPhoto = existsSync("public/daryll.jpg");
           maps. DB Insights is where I teach those skills with Philippine
           public data.
         </p>
+        <!-- The page's two actions, on its first screen (same pair as the
+             home page: follow, then talk). -->
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={linkedin.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-semibold text-on-accent hover:opacity-90"
+          >
+            Follow on LinkedIn ↗
+            <NewTabNote />
+          </a>
+          <a
+            href="#contact"
+            class="press inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-5 text-sm font-semibold text-text hover:border-accent"
+          >
+            Get in touch
+          </a>
+        </div>
       </div>
       {
         hasPhoto && (

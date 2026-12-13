@@ -23,7 +23,7 @@
 import Section from "./Section.astro";
 import SubBrandTag from "./SubBrandTag.astro";
 import { SECTIONS, SECTION_LIST, type SectionKey } from "../lib/hub";
-import { statusOf } from "../lib/posts";
+import { getPosts, isUpcoming, statusOf } from "../lib/posts";
 
 // Cards: every section that starts with the launch (Phase 1), in order.
 const cards: { key: SectionKey; span: string }[] = [
@@ -39,6 +39,17 @@ const laterYears = [...new Set(later.map((s) => s.startsOn.slice(0, 4)))].join("
 // Status of every section, worked out once (it counts each section's posts).
 const statuses = Object.fromEntries(
   await Promise.all(SECTION_LIST.map(async (s) => [s.key, await statusOf(s)] as const)),
+);
+// Each card shows its section's newest published cover, so every card shows
+// real work (Taste Skill: "show the real thing on every screen"). A section
+// with no cover yet keeps the dot texture.
+const covers = Object.fromEntries(
+  await Promise.all(
+    cards.map(async ({ key }) => {
+      const newest = (await getPosts(key)).find((post) => !isUpcoming(post) && post.data.cover);
+      return [key, newest?.data.cover] as const;
+    }),
+  ),
 );
 ---
 
@@ -60,11 +71,27 @@ const statuses = Object.fromEntries(
               span,
             ]}
           >
-            {/* Decorative texture: dot grid + one accent dot. */}
-            <span class="pointer-events-none absolute -right-2 -top-2 h-28 w-36" aria-hidden="true">
-              <span class="dot-grid absolute inset-0 [mask-image:radial-gradient(circle_at_top_right,black,transparent_75%)]" />
-                            <span class:list={["absolute right-12 top-10 h-2.5 w-2.5 rounded-full ring-4 ring-surface", section.barClass]} />
-            </span>
+            {covers[key] ? (
+              // The section's newest cover, small, in a map frame. Decorative
+              // here (the card names the section), so alt="".
+              <span class="map-frame pointer-events-none absolute right-4 top-4 w-16" aria-hidden="true">
+                <span class="zoom-frame">
+                  <img
+                    src={covers[key]}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[4/5] w-full bg-white object-contain"
+                  />
+                </span>
+              </span>
+            ) : (
+              // No cover yet: dot grid + one accent dot (one highlighted data point).
+              <span class="pointer-events-none absolute -right-2 -top-2 h-28 w-36" aria-hidden="true">
+                <span class="dot-grid absolute inset-0 [mask-image:radial-gradient(circle_at_top_right,black,transparent_75%)]" />
+                <span class:list={["absolute right-12 top-10 h-2.5 w-2.5 rounded-full ring-4 ring-surface", section.barClass]} />
+              </span>
+            )}
 
             <span class="relative flex flex-wrap items-center gap-2">
               {/* Field Notes isn't a Sub-brand, so it gets the Masterbrand tag. */}
@@ -74,14 +101,14 @@ const statuses = Object.fromEntries(
               </span>
             </span>
 
-            <h3 class="relative mt-4 text-lg font-bold tracking-tight">{section.name}</h3>
-            <p class="relative mt-1 flex-1 text-sm text-muted">{section.focus}</p>
+            <h3 class:list={["relative mt-4 text-lg font-bold tracking-tight", covers[key] && "pr-20"]}>{section.name}</h3>
+            <p class:list={["relative mt-1 flex-1 text-sm text-muted", covers[key] && "pr-20"]}>{section.focus}</p>
 
             <span class="relative mt-4 flex items-center justify-between gap-3 text-xs text-faint">
               <span>{section.formats.join(" · ")}</span>
               {/* Arrow nudges right on hover (transform only, no layout shift). */}
               <span
-                class="text-base text-text transition-transform duration-200 group-hover:translate-x-[3px]"
+                class="text-base text-text transition-transform duration-150 group-hover:translate-x-[3px]"
                 aria-hidden="true"
               >
                 →
@@ -115,7 +142,7 @@ const statuses = Object.fromEntries(
                     ? `from ${section.startsShort}`
                     : statuses[section.key].label}
                 </span>
-                <span class="transition-transform duration-200 group-hover:translate-x-[3px]" aria-hidden="true">
+                <span class="transition-transform duration-150 group-hover:translate-x-[3px]" aria-hidden="true">
                   →
                 </span>
               </a>

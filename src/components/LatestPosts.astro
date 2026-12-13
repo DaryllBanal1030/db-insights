@@ -30,9 +30,9 @@ const linkedin = FOLLOW_LINKS.find((link) => link.platform === "LinkedIn")!;
         href={linkedin.url}
         target="_blank"
         rel="noopener noreferrer"
-        class="press mt-4 inline-flex min-h-11 items-center self-start text-sm font-semibold text-text underline underline-offset-4 hover:opacity-80"
+        class="group press mt-4 inline-flex min-h-11 items-center self-start text-sm font-semibold text-text"
       >
-        See the posts on LinkedIn ↗
+        <span class="link-draw">See the posts on LinkedIn</span>&nbsp;↗
         <NewTabNote />
       </a>
     </div>

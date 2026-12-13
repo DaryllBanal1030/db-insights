@@ -88,7 +88,7 @@ const hasPhoto = existsSync("public/daryll.jpg");
               class="h-12 w-12 rounded-full border border-border object-cover"
             />
             <span class="text-sm leading-tight">
-              <span class="block font-semibold text-text group-hover:underline">Daryll Banal</span>
+              <span class="block font-semibold text-text"><span class="link-draw">Daryll Banal</span></span>
               <span class="block text-muted">Senior research analyst</span>
             </span>
           </a>
@@ -184,7 +184,7 @@ const hasPhoto = existsSync("public/daryll.jpg");
               ) : (
                 "Latest:"
               )}{" "}
-              <a href={urlOf(latest)} class="font-semibold text-text underline underline-offset-4">
+              <a href={urlOf(latest)} class="link-draw font-semibold text-text">
                 {plainTitle(latest.data.title)}
               </a>
             </>
@@ -195,7 +195,7 @@ const hasPhoto = existsSync("public/daryll.jpg");
                 href={linkedin.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="font-semibold text-text underline underline-offset-4"
+                class="link-draw font-semibold text-text"
               >
                 see the posts ↗
                 <NewTabNote />

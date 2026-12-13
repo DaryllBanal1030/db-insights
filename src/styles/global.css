@@ -347,9 +347,26 @@ mark.insight {
   font-size: 1.2rem;
   font-weight: 600;
 }
-.post-body a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* Links in running text rest on a faint hairline; an ink line draws in
+   from the left on hover (see LINK DRAW in the motion section). */
+.post-body a:not(.post-follow a) {
+  text-decoration: none;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(color-mix(in srgb, currentColor 35%, transparent), color-mix(in srgb, currentColor 35%, transparent));
+  background-size: 0% 1px, 100% 1px;
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone; /* a link over two lines gets a line under each */
+  transition: background-size var(--m-out) var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-body a:not(.post-follow a):hover {
+    background-size: 100% 1px, 100% 1px;
+    transition-duration: var(--m-in);
+  }
 }
 .post-body ul {
   list-style: disc;
@@ -515,6 +532,37 @@ mark.insight {
    dot. (It used to ping three times; nothing on the page pulses now.) */
 .is-today {
   border-color: var(--accent) !important;
+}
+
+/* ---- LINK DRAW ---------------------------------------------------------------
+   One link look for text links: at rest a faint 1px hairline (35% of the
+   text colour) under the words; on hover an ink line draws in from the
+   left over it (150ms in, 120ms out). Put `link-draw` on the words: on an
+   inline link itself, or on a span inside a `.group` link (so the whole
+   link's hover draws it). Keyboard focus shows the full line too. */
+.link-draw {
+  text-decoration: none;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(color-mix(in srgb, currentColor 35%, transparent), color-mix(in srgb, currentColor 35%, transparent));
+  background-size: 0% 1px, 100% 1px;
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone; /* a link over two lines gets a line under each */
+  transition: background-size var(--m-out) var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-draw:hover,
+  .group:hover .link-draw {
+    background-size: 100% 1px, 100% 1px;
+    transition-duration: var(--m-in);
+  }
+}
+.link-draw:focus-visible,
+.group:focus-visible .link-draw {
+  background-size: 100% 1px, 100% 1px;
 }
 
 /* ---- 4. Buttons -------------------------------------------------------------
