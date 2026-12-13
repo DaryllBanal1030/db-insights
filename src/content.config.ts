@@ -64,6 +64,20 @@ const posts = defineCollection({
     // description of it. Shown as the thumbnail on /about's Featured work.
     cover: z.string().optional(),
     coverAlt: z.string().optional(),
+    // A post that is two Sub-brands in one (a Map Story: the DBSpatial map
+    // plus its DBAnalytics data slides) lives in its own section and is ALSO
+    // listed on the other section's page, with that part's own slide, a
+    // one-line summary of that part, and the heading it links to
+    // (e.g. "what-stood-out" for "## What stood out").
+    alsoIn: z
+      .object({
+        section: z.enum(SUB_BRAND_KEYS),
+        cover: z.string(),
+        coverAlt: z.string().optional(),
+        summary: z.string(),
+        anchor: z.string().optional(),
+      })
+      .optional(),
     // `draft: true` keeps a post out of the built site while you work on it.
     draft: z.boolean().default(false),
   }),

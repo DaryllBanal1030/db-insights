@@ -15,11 +15,10 @@
 ============================================================================= */
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import SubBrandTag from "../../components/SubBrandTag.astro";
-import PostList from "../../components/PostList.astro";
+import PostCard from "../../components/PostCard.astro";
 import ComingSoon from "../../components/ComingSoon.astro";
 import { BRAND, SECTIONS, SECTION_KEYS, type SectionKey } from "../../lib/hub";
-import { getPosts, statusOf } from "../../lib/posts";
+import { getListings, statusOf } from "../../lib/posts";
 
 export function getStaticPaths() {
   // [{ params: { section: "spatial" } }, { params: { section: "analytics" } }, …]
@@ -28,10 +27,9 @@ export function getStaticPaths() {
 }
 
 const section = SECTIONS[Astro.params.section as SectionKey];
-const posts = await getPosts(section.key);
-// Field Notes is a section of the Masterbrand, not a Sub-brand, so its tag
-// reads "DB Insights" rather than repeating "Field Notes".
-const isSubBrand = section.key !== "notes";
+// The section's own posts plus parts of other sections' posts listed here
+// (a Map Story's data slides on /analytics): getListings in posts.ts.
+const listings = await getListings(section.key);
 // "Live" only once the section has a post (statusOf in posts.ts).
 const status = await statusOf(section);
 ---
@@ -41,15 +39,13 @@ const status = await statusOf(section);
   description={`${section.focus} ${BRAND.bio}`}
 >
   <section>
-    <div class="mx-auto max-w-3xl px-6 pb-16 pt-12 sm:pb-20 sm:pt-16">
-      <!-- Header: Sub-brand Tag, name, focus, and the status line. -->
+    <div class="mx-auto max-w-6xl px-6 pb-16 pt-12 sm:pb-20 sm:pt-16">
+      <!-- Header: accent bar, name, focus, and the formats + status chips.
+           (No Sub-brand pill above the name: it only repeated it.) -->
       <div>
         <!-- A thin bar in the Sub-brand Accent: the only other place it's used. -->
         <div class:list={["h-1 w-12 rounded-full", section.barClass]} aria-hidden="true"></div>
-        <div class="mt-6">
-          <SubBrandTag section={isSubBrand ? section : null} />
-        </div>
-        <h1 class="mt-4 text-balance text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 class="mt-6 text-balance text-4xl font-bold tracking-tight sm:text-5xl">
           {section.name}
         </h1>
         <p class="mt-4 max-w-prose text-lg text-muted">{section.focus}</p>
@@ -67,9 +63,24 @@ const status = await statusOf(section);
         </ul>
       </div>
 
-      <!-- Posts, or the coming-soon state if there are none yet. -->
+      <!-- Posts as a grid of map cards (one column on a phone, two from
+           sm, three from lg), or the coming-soon state if there are none. -->
       <div class="mt-10">
-        {posts.length > 0 ? <PostList posts={posts} level={2} /> : <ComingSoon section={section} />}
+        {
+          listings.length > 0 ? (
+            <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {listings.map((listing, i) => (
+                <li>
+                  <PostCard listing={listing} level={2} showTag={false} lazy={i > 2} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="max-w-3xl">
+              <ComingSoon section={section} />
+            </div>
+          )
+        }
       </div>
     </div>
   </section>

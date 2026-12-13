@@ -1,0 +1,74 @@
+---
+/* =============================================================================
+   PostCard.astro — one post as a card with its map big on top.
+   =============================================================================
+   Used by the section pages (a grid of these) and /about's Featured work
+   (a horizontal carousel of these). The cover is the work, so it takes the
+   top of the card at its own 4:5 shape, shown whole on white (never
+   cropped: charts carry their numbers at the edges). Under it: the tag
+   (optional), the post's label and date, the title and the summary.
+
+   A listing from another section (a Map Story's data part on /analytics)
+   shows its home section's tag, so it reads as "from DBSpatial".
+============================================================================= */
+
+import SubBrandTag from "./SubBrandTag.astro";
+import PostTitle from "./PostTitle.astro";
+import { SECTIONS } from "../lib/hub";
+import { accentStyleOf, formatDate, formatLabel, isUpcoming, tagOf, type Listing } from "../lib/posts";
+
+interface Props {
+  listing: Listing;
+  /** Heading level for the title: 2 on a section page, 3 under an h2. */
+  level?: 2 | 3;
+  /** Show the post's Sub-brand tag (off on its own section's page). */
+  showTag?: boolean;
+  /** Load the cover lazily (default) or straight away. */
+  lazy?: boolean;
+}
+
+const { listing, level = 3, showTag = true, lazy = true } = Astro.props;
+const { post } = listing;
+const Heading = level === 2 ? "h2" : "h3";
+const tag = listing.from ? SECTIONS[listing.from] : showTag ? tagOf(post) : null;
+const label = await formatLabel(post);
+---
+
+<a
+  href={listing.href}
+  class="card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface"
+  style={accentStyleOf(post)}
+>
+  {
+    listing.cover && (
+      // Decorative here: the title under it names the post.
+      <span class="zoom-frame rounded-none! border-b border-hairline bg-white">
+        <img
+          src={listing.cover}
+          alt=""
+          loading={lazy ? "lazy" : "eager"}
+          decoding="async"
+          width="1600"
+          height="2001"
+          class="aspect-[4/5] w-full bg-white object-contain p-3"
+        />
+      </span>
+    )
+  }
+  <span class="flex flex-1 flex-col p-5">
+    <span class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-faint">
+      {tag && <SubBrandTag section={tag} />}
+      <span class="inline-flex items-center gap-x-2 whitespace-nowrap">
+        <span>{label}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.data.date.toISOString()}>
+          {isUpcoming(post) ? "Coming " : ""}{formatDate(post.data.date)}
+        </time>
+      </span>
+    </span>
+    <Heading class="mt-3 text-balance text-lg font-bold leading-snug tracking-tight">
+      <PostTitle title={post.data.title} />
+    </Heading>
+    <span class="mt-2 block text-sm text-muted">{listing.summary}</span>
+  </span>
+</a>

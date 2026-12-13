@@ -23,6 +23,14 @@ sourceLine: "BLGF FY2025 (preliminary) · PSA/NAMRIA boundaries"
 linkedinUrl: "https://lnkd.in/p/gr7BVU_u"
 cover: "/img/posts/2026-12-12-nta-map.webp"
 coverAlt: "3D map of the Philippines' cities and municipalities by how much of their 2025 income came from national taxes, with the places that raise most of their own money in gold"
+# Also listed on /analytics: the post's data part (its "What stood out"
+# findings and slides 3 to 5). The summary uses only the post's own numbers.
+alsoIn:
+  section: "analytics"
+  cover: "/img/posts/2026-12-12-nta-every-lgu.webp"
+  coverAlt: "Every city and municipality as one square, sorted by how much of its 2025 income came from national taxes; the typical town gets 89%"
+  summary: "The numbers behind the map: the typical town gets 89% of its income from national taxes, and only 65 of 1,627 get less than half."
+  anchor: "what-stood-out"
 draft: false
 ---
 

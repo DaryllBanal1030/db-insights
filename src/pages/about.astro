@@ -8,7 +8,7 @@
 
      header   name, role line, 2-sentence intro (+ photo once it exists)
      01       Experience: compact timeline (the only place the employer is named)
-     02       Featured work: published posts (carousel once all 3 Sub-brands have one)
+     02       Featured work: every published post, in a horizontal carousel
      03       Skills & credentials: chips + one-line credentials
      04       Contact
 
@@ -91,8 +91,8 @@ const linkedin = FOLLOW_LINKS.find((link) => link.platform === "LinkedIn")!;
   <!-- 01 — Experience: compact timeline. -->
   <Experience />
 
-  <!-- 02 — Featured work: real posts only, until every Sub-brand has one;
-       then the one-slide-per-Sub-brand carousel (FeaturedWork.astro). -->
+  <!-- 02 — Featured work: every published post as map cards in a
+       horizontal carousel (FeaturedWork.astro, PostCarousel.astro). -->
   <Section id="work" index={2} label="featured work">
     <FeaturedWork />
   </Section>

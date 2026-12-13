@@ -136,3 +136,49 @@ export async function numberOf(post: Post): Promise<number> {
 export async function formatLabel(post: Post): Promise<string> {
   return `${post.data.format} #${await numberOf(post)}`;
 }
+
+// ---------------------------------------------------------------------------
+// Listings: what a section page shows (its own posts, plus the parts of other
+// sections' posts that belong to it, e.g. a Map Story's data slides on
+// /analytics). See `alsoIn` in src/content.config.ts.
+// ---------------------------------------------------------------------------
+
+export interface Listing {
+  post: Post;
+  cover?: string;
+  coverAlt?: string;
+  summary: string;
+  href: string;
+  /** Set when the post lives in another section (its home section). */
+  from?: SectionKey;
+}
+
+/** A post as listed in its own section. */
+export function listingOf(post: Post): Listing {
+  return {
+    post,
+    cover: post.data.cover,
+    coverAlt: post.data.coverAlt,
+    summary: post.data.summary,
+    href: urlOf(post),
+  };
+}
+
+/** Newest first: the section's own posts and the parts listed into it. */
+export async function getListings(section: SectionKey): Promise<Listing[]> {
+  const all = await getPosts();
+  return all
+    .filter((post) => sectionOf(post) === section || post.data.alsoIn?.section === section)
+    .map((post) => {
+      const also = post.data.alsoIn;
+      if (sectionOf(post) === section || !also) return listingOf(post);
+      return {
+        post,
+        cover: also.cover,
+        coverAlt: also.coverAlt,
+        summary: also.summary,
+        href: urlOf(post) + (also.anchor ? `#${also.anchor}` : ""),
+        from: sectionOf(post),
+      };
+    });
+}

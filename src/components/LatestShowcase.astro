@@ -32,7 +32,7 @@ const many = posts.length > 1;
       <div
         role="tablist"
         aria-label="Newest posts"
-        class="mb-4 flex gap-4 overflow-x-auto border-b border-hairline sm:gap-6"
+        class="tab-row mb-4 flex gap-4 overflow-x-auto overflow-y-hidden sm:gap-6 sm:overflow-visible"
       >
         {posts.map((post, i) => (
           <button
@@ -43,7 +43,7 @@ const many = posts.length > 1;
             aria-selected={i === 0 ? "true" : "false"}
             tabindex={i === 0 ? 0 : -1}
             data-showcase-tab
-            class="showcase-tab -mb-px min-h-11 shrink-0 whitespace-nowrap border-b-2 border-transparent text-[0.8125rem] font-medium sm:text-sm text-muted transition-colors duration-150 hover:text-text"
+            class="showcase-tab min-h-11 shrink-0 whitespace-nowrap border-b-2 border-transparent text-[0.8125rem] font-medium sm:text-sm text-muted transition-colors duration-150 hover:text-text"
           >
             {labels[i]}
           </button>
@@ -77,6 +77,17 @@ const many = posts.length > 1;
 <style>
   /* The chosen tab: ink text over a 2px ink underline on the row's
      hairline; the others muted. Colour only, so nothing moves. */
+  /* The row's hairline, drawn as an inset shadow so the tabs' underline
+     sits on it without the row ever needing a scroll box (a scroll box
+     made the browser draw up/down arrows beside the tabs). On a phone the
+     row can still scroll sideways, with no scrollbar shown. */
+  .tab-row {
+    box-shadow: inset 0 -1px 0 var(--hairline);
+    scrollbar-width: none;
+  }
+  .tab-row::-webkit-scrollbar {
+    display: none;
+  }
   .showcase-tab[aria-selected="true"] {
     color: var(--text);
     font-weight: 600;

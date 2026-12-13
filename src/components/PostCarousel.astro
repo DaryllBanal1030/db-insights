@@ -1,0 +1,130 @@
+---
+/* =============================================================================
+   PostCarousel.astro — a horizontal row of post cards you can page through.
+   =============================================================================
+   /about's Featured work (Daryll, Dec 13, 2026: "make a carousel
+   horizontally"). Every published post, newest first, as PostCards.
+
+   HOW IT WORKS
+   - The track is a sideways-scrolling row with CSS scroll-snap, so swiping
+     and trackpad scrolling work before any script loads, and each card
+     stops flush with the left edge.
+   - Phone: one card and a peek of the next. sm: two. lg: three.
+   - The ← → buttons move one card; each greys out at its end. They
+     are real buttons (Tab, Enter, Space). The track itself takes Tab too,
+     then the arrow keys.
+   - Nothing moves on its own: no autoplay, no timer.
+   - Without script: the row still swipes and scrolls; the buttons hide.
+============================================================================= */
+
+import PostCard from "./PostCard.astro";
+import { listingOf, type Post } from "../lib/posts";
+
+interface Props {
+  posts: Post[];
+  label: string;
+}
+
+const { posts, label } = Astro.props;
+---
+
+<div class="post-carousel" data-post-carousel>
+  <ul
+    class="track -mx-1 flex snap-x snap-mandatory scroll-px-1 gap-5 overflow-x-auto px-1 pb-2 pt-1"
+    data-track
+    role="region"
+    aria-label={label}
+    tabindex="0"
+  >
+    {
+      posts.map((post, i) => (
+        <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
+          <PostCard listing={listingOf(post)} level={3} lazy={i > 2} />
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="controls mt-4 hidden items-center justify-end gap-2" data-controls>
+    <button type="button" class="arrow press" data-prev aria-label="Previous posts">
+      <span aria-hidden="true">←</span>
+    </button>
+    <button type="button" class="arrow press" data-next aria-label="Next posts">
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  /* No scrollbar under the row: the buttons and swiping do the paging. */
+  .track {
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+    border-radius: 1rem;
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .arrow:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-post-carousel]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-track]")!;
+    const prev = root.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const next = root.querySelector<HTMLButtonElement>("[data-next]")!;
+    const controls = root.querySelector<HTMLElement>("[data-controls]")!;
+
+    const cards = [...track.querySelectorAll<HTMLElement>("li")];
+    // Where the track sits when card i is first in view.
+    const leftOf = (i: number) => cards[i].offsetLeft - cards[0].offsetLeft;
+    // The card nearest the left edge now.
+    const current = () => {
+      let best = 0;
+      cards.forEach((_, i) => {
+        if (Math.abs(leftOf(i) - track.scrollLeft) < Math.abs(leftOf(best) - track.scrollLeft)) best = i;
+      });
+      return best;
+    };
+    const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      // Only show the buttons when there is something to page to.
+      controls.style.display = max > 4 ? "flex" : "none";
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft >= max - 4;
+    };
+    // Jump to the next or previous card (an exact snap point).
+    const go = (dir: number) => {
+      const i = Math.min(cards.length - 1, Math.max(0, current() + dir));
+      track.scrollTo({ left: leftOf(i), behavior: smooth as ScrollBehavior });
+    };
+
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    });
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+</script>
