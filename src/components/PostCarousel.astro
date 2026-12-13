@@ -37,9 +37,10 @@ const { posts, label } = Astro.props;
     tabindex="0"
   >
     {
-      posts.map((post, i) => (
+      posts.map((post) => (
         <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
-          <PostCard listing={listingOf(post)} level={3} lazy={i > 2} />
+          {/* Every map loads up front, so a fast swipe never shows a blank card. */}
+          <PostCard listing={listingOf(post)} level={3} lazy={false} />
         </li>
       ))
     }
