@@ -48,8 +48,7 @@ const statuses = Object.fromEntries(
   label="the sections"
   title="Pick your corner of PH data"
 >
-  <!-- `data-stagger`: the cards rise in one after another (global.css). -->
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {
       cards.map(({ key, span }) => {
         const section = SECTIONS[key];
@@ -64,8 +63,7 @@ const statuses = Object.fromEntries(
             {/* Decorative texture: dot grid + one accent dot. */}
             <span class="pointer-events-none absolute -right-2 -top-2 h-28 w-36" aria-hidden="true">
               <span class="dot-grid absolute inset-0 [mask-image:radial-gradient(circle_at_top_right,black,transparent_75%)]" />
-              {/* `accent-dot`: sends out one ring when the card is hovered. */}
-              <span class:list={["accent-dot absolute right-12 top-10 h-2.5 w-2.5 rounded-full ring-4 ring-surface", section.barClass]} />
+                            <span class:list={["absolute right-12 top-10 h-2.5 w-2.5 rounded-full ring-4 ring-surface", section.barClass]} />
             </span>
 
             <span class="relative flex flex-wrap items-center gap-2">
@@ -83,7 +81,7 @@ const statuses = Object.fromEntries(
               <span>{section.formats.join(" · ")}</span>
               {/* Arrow nudges right on hover (transform only, no layout shift). */}
               <span
-                class="text-base text-text transition-transform duration-200 group-hover:translate-x-1"
+                class="text-base text-text transition-transform duration-200 group-hover:translate-x-[3px]"
                 aria-hidden="true"
               >
                 →
@@ -99,9 +97,9 @@ const statuses = Object.fromEntries(
   {
     later.length > 0 && (
       <div class="mt-6 border-t border-hairline pt-4">
-        <h3 class="font-display text-xs font-semibold uppercase tracking-[0.2em] text-faint">
+        <p class="font-display text-xs font-semibold uppercase tracking-[0.2em] text-faint">
           Coming in {laterYears}
-        </h3>
+        </p>
         <ul class="mt-2 grid gap-x-8 sm:grid-cols-2">
           {later.map((section) => (
             <li>
@@ -117,7 +115,7 @@ const statuses = Object.fromEntries(
                     ? `from ${section.startsShort}`
                     : statuses[section.key].label}
                 </span>
-                <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">
+                <span class="transition-transform duration-200 group-hover:translate-x-[3px]" aria-hidden="true">
                   →
                 </span>
               </a>

@@ -50,12 +50,14 @@ const label = await formatLabel(post); // "Map Breakdown #1"
   {
     post.data.cover && (
       <span class="map-frame m-3 sm:m-4">
-        <img
-          src={post.data.cover}
-          alt=""
-          decoding="async"
-          class="aspect-[4/5] w-full bg-white object-contain"
-        />
+        <span class="zoom-frame">
+          <img
+            src={post.data.cover}
+            alt=""
+            decoding="async"
+            class="aspect-[4/5] w-full bg-white object-contain"
+          />
+        </span>
       </span>
     )
   }
@@ -73,13 +75,13 @@ const label = await formatLabel(post); // "Map Breakdown #1"
         {isUpcoming(post) ? "Coming " : ""}{formatDate(post.data.date)}
       </time>
     </span>
-    <h3 class="mt-4 text-balance text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+    <h3 class="mt-4 text-balance text-xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">
       <PostTitle title={post.data.title} />
     </h3>
     <span class="mt-3 block max-w-prose text-muted sm:text-lg">{post.data.summary}</span>
     <span class="mt-6 inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-text sm:mt-8">
       <span class="underline underline-offset-4">Read the {post.data.format}</span>
-      <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+      <span class="transition-transform duration-200 group-hover:translate-x-[3px]" aria-hidden="true">→</span>
     </span>
   </span>
 </a>

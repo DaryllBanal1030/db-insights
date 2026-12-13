@@ -12,8 +12,8 @@
    itself is the <h2>. Either way each section has exactly one <h2>.
 
    `<slot />` is where the section's actual content goes — this is the Astro
-   equivalent of children/props.children. `data-reveal` hooks into the
-   scroll-in fade defined in global.css.
+   equivalent of children/props.children. (Sections used to fade in on
+   scroll; since Dec 13, 2026 nothing moves on scroll.)
 ============================================================================= */
 
 interface Props {
@@ -34,7 +34,7 @@ const markerClass =
   <div class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
     {
       title ? (
-        <div data-reveal>
+        <div>
           <p class={markerClass}>
             <span class="text-accent">{num}</span> — {label}
           </p>
@@ -43,12 +43,12 @@ const markerClass =
           </h2>
         </div>
       ) : (
-        <h2 class={markerClass} data-reveal>
+        <h2 class={markerClass}>
           <span class="text-accent">{num}</span> — {label}
         </h2>
       )
     }
-    <div class="mt-6" data-reveal>
+    <div class="mt-6">
       <slot />
     </div>
   </div>

@@ -42,7 +42,7 @@ const status = await statusOf(section);
   <section>
     <div class="mx-auto max-w-3xl px-6 pb-16 pt-12 sm:pb-20 sm:pt-16">
       <!-- Header: Sub-brand Tag, name, focus, and the status line. -->
-      <div data-reveal>
+      <div>
         <!-- A thin bar in the Sub-brand Accent: the only other place it's used. -->
         <div class:list={["h-1 w-12 rounded-full", section.barClass]} aria-hidden="true"></div>
         <div class="mt-6">
@@ -67,7 +67,7 @@ const status = await statusOf(section);
       </div>
 
       <!-- Posts, or the coming-soon state if there are none yet. -->
-      <div class="mt-10" data-reveal>
+      <div class="mt-10">
         {posts.length > 0 ? <PostList posts={posts} level={2} /> : <ComingSoon section={section} />}
       </div>
     </div>

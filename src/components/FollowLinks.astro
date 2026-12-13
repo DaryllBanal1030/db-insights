@@ -34,7 +34,6 @@ const { wide = false } = Astro.props;
       "mt-4 divide-y divide-hairline",
       wide && "sm:grid sm:grid-cols-3 sm:gap-3 sm:divide-y-0",
     ]}
-    data-stagger
   >
     {
       FOLLOW_LINKS.map((link) => (
@@ -53,7 +52,7 @@ const { wide = false } = Astro.props;
             </span>
           </span>
           {link.startsNote ? (
-            <span class:list={["shrink-0 text-right text-xs text-faint", wide && "sm:flex sm:min-h-11 sm:items-center sm:text-left"]}>
+            <span class:list={["max-w-[45%] text-right text-xs text-faint", wide && "sm:flex sm:min-h-11 sm:max-w-none sm:items-center sm:text-left"]}>
               {link.startsNote}
             </span>
           ) : (

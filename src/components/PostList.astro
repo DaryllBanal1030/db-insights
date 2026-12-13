@@ -28,8 +28,7 @@ const Heading = `h${level}` as "h2" | "h3";
 const labels = await Promise.all(posts.map(formatLabel));
 ---
 
-<!-- `data-stagger`: posts rise in one after another (global.css). -->
-<ul class="grid gap-3" data-stagger>
+<ul class="grid gap-3">
   {
     posts.map((post, i) => (
       <li>
@@ -42,13 +41,15 @@ const labels = await Promise.all(posts.map(formatLabel));
             // The thumbnail is decorative here: the title next to it names
             // the post, so alt="" keeps screen readers from reading it twice.
             <span class="map-frame w-24 shrink-0 self-start sm:w-36">
-              <img
-                src={post.data.cover}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                class="aspect-[4/5] w-full bg-white object-contain"
-              />
+              <span class="zoom-frame">
+                <img
+                  src={post.data.cover}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[4/5] w-full bg-white object-contain"
+                />
+              </span>
             </span>
           )}
           <span class="flex min-w-0 flex-1 flex-col py-1">

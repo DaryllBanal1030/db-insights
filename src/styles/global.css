@@ -87,7 +87,7 @@
   --border: #d3dae6;
   --hairline: #e6eaf1;
   --text: #0b1b39;         /* Masterbrand navy */
-  --muted: #4a5873;
+  --muted: #455269;       /* body grey: 7.2:1 on --surface, 7.9:1 on white (was #4a5873, 6.6:1) */
   --faint: #5d6a83;        /* AA (4.5:1+) on both white and --surface */
   --accent: #0b1b39;       /* Masterbrand navy */
   --on-accent: #ffffff;
@@ -104,7 +104,9 @@
    Base element styles.
 ----------------------------------------------------------------------------- */
 html {
-  scroll-behavior: smooth;
+  /* No smooth scrolling: in-page jumps and keyboard focus move instantly,
+     so a Tab never lands on something still gliding into view (Dec 13,
+     2026, Taste Skill motion rules: nothing moves because the page scrolls). */
   /* Offset anchor jumps so section headings aren't hidden under the fixed nav. */
   scroll-padding-top: 5rem;
 }
@@ -167,37 +169,39 @@ figcaption {
    Small reusable helpers (used across components).
 ----------------------------------------------------------------------------- */
 
-/* Scroll-in reveal motion.
-   IMPORTANT: the hidden initial state ONLY applies when <html> has the
-   `reveal-enabled` class, which JS adds at load — and only when the user does
-   NOT prefer reduced motion. So if JS is disabled or reduced motion is on,
-   nothing is ever hidden (content is always accessible). */
-.reveal-enabled [data-reveal] {
-  opacity: 0;
-  transform: translateY(10px);
-  /* 0.4s with an ease-out curve: quick enough that nothing looks half-loaded
-     on a slow phone, slow enough to feel smooth. */
-  transition:
-    opacity 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-  will-change: opacity, transform;
-}
-.reveal-enabled [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* Card hover: a 2px lift plus the border turning to the Masterbrand ink.
-   Only `transform` and colours animate (cheap, no layout shift), and the
-   reduced-motion rule above shortens it to nothing for people who ask. */
+/* Card hover: a 2px lift plus the border turning to the Masterbrand ink,
+   180ms in and 120ms out. Only for a mouse or trackpad (a phone has no
+   hover); keyboard focus shows the ring instead. Only `transform` and
+   colours animate, so nothing else on the page moves. */
 .card-lift {
   transition:
-    transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.2s ease;
+    transform var(--m-out) var(--ease-ui),
+    border-color var(--m-out) var(--ease-ui);
 }
-.card-lift:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    transition-duration: 180ms;
+  }
+}
+
+/* PHOTO ZOOM — a cover inside a linked card scales to 1.03 inside its own
+   frame on hover (600ms in, 400ms out); the frame and the card never grow.
+   Wrap the <img> in <span class="zoom-frame"> inside a `.group` link. */
+.zoom-frame {
+  display: block;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+.zoom-frame img {
+  transition: transform 400ms var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .zoom-frame img {
+    transform: scale(1.03);
+    transition-duration: 600ms;
+  }
 }
 
 /* MAP FRAME — the matte around a map render. The renders are printed on a
@@ -422,16 +426,25 @@ mark.insight {
    - Shared timing tokens below, so everything has the same rhythm.
    - Each animation means something: a page change, "look here", "this is
      today", "you pressed this". No motion just for decoration.
+   - Motion happens in three places only (Taste Skill's motion rules,
+     adopted Dec 13, 2026): the home hero's entrance, once on load; the
+     page-to-page transition; and the hover/press layer on links, buttons,
+     linked cards and linked photos. Nothing fades or rises as the page
+     scrolls, and nothing pulses.
    - Visitors whose device asks for less motion get none of it: the page
-     transition is wrapped in a reduced-motion check, and the entrance and
-     stagger rules only apply under `.reveal-enabled`, a class the head
-     script in BaseLayout adds ONLY when reduced motion is NOT requested.
+     transition is wrapped in a reduced-motion check, and the entrance
+     only applies under `.reveal-enabled`, a class the head script in
+     BaseLayout adds ONLY when reduced motion is NOT requested.
 ============================================================================= */
 :root {
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1); /* fast start, gentle stop */
-  --dur-fast: 150ms;  /* presses, small state changes */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);  /* every hover and press */
+  --dur-fast: 150ms;  /* small state changes */
   --dur-mid: 250ms;   /* page transitions */
   --dur-slow: 450ms;  /* entrances */
+  --m-in: 150ms;      /* hover in */
+  --m-out: 120ms;     /* hover out */
+  --m-press: 90ms;    /* press */
 }
 
 /* Keyframes used below. */
@@ -442,10 +455,6 @@ mark.insight {
 @keyframes slide-in {
   from { opacity: 0; transform: translateX(16px); }
   to   { opacity: 1; transform: none; }
-}
-@keyframes ping {
-  from { opacity: 0.7; transform: scale(1); }
-  to   { opacity: 0; transform: scale(2.6); }
 }
 
 /* ---- 1. Page-to-page transitions ------------------------------------------
@@ -501,73 +510,31 @@ mark.insight {
 }
 
 /* ---- 3. "Today" on the weekly card -----------------------------------------
-   Hero.astro's script marks today's row (Manila time) on Mon / Wed / Fri.
-   The row gets the ink border and a small "Today" badge; the badge's dot
-   pings three times, then stops (motion that never ends is distracting). */
+   Hero.astro's script marks today's row (Manila time) on Mon / Wed / Fri:
+   the row gets the ink border and a small "Today" badge with a still green
+   dot. (It used to ping three times; nothing on the page pulses now.) */
 .is-today {
   border-color: var(--accent) !important;
 }
-.today-ping {
-  position: relative;
-}
-.today-ping::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: inherit;
-}
-.reveal-enabled .today-ping::after {
-  animation: ping 1.2s var(--ease-out) 600ms 3 both;
-}
 
-/* ---- 4. Staggered reveals --------------------------------------------------
-   Put `data-stagger` on a grid or list inside a revealing section, and its
-   children rise in one after another (60ms apart) when the section scrolls
-   into view, instead of all at once. `--i` comes from :nth-child below, so
-   no extra markup is needed. Using an animation (not a transition) keeps it
-   separate from the cards' hover lift. */
-.reveal-enabled [data-reveal].is-visible [data-stagger] > * {
-  animation: rise var(--dur-slow) var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
-}
-[data-stagger] > :nth-child(2) { --i: 1; }
-[data-stagger] > :nth-child(3) { --i: 2; }
-[data-stagger] > :nth-child(4) { --i: 3; }
-[data-stagger] > :nth-child(5) { --i: 4; }
-[data-stagger] > :nth-child(6) { --i: 5; }
-[data-stagger] > :nth-child(n + 7) { --i: 6; }
-
-/* ---- 5. Small interactions -------------------------------------------------
-   Press feedback: buttons dip to 98% while pressed, so a tap visibly
-   registers. Add `press` to a button-like link. */
+/* ---- 4. Buttons -------------------------------------------------------------
+   Add `press` to a button-like link. With a mouse it steps up 1px on hover;
+   pressed, it sinks to 1px below rest and scales to 98.5%, so both a hover
+   and a tap visibly register (150ms in, 120ms out, 90ms press). */
 .press {
   transition:
-    opacity var(--dur-fast) ease,
-    transform var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) ease;
+    opacity var(--m-out) ease,
+    transform var(--m-out) var(--ease-ui),
+    border-color var(--m-out) ease,
+    background-color var(--m-out) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .press:hover {
+    transform: translateY(-1px);
+    transition-duration: var(--m-in);
+  }
 }
 .press:active {
-  transform: scale(0.98);
-}
-
-/* The accent dot on the wide section cards (one highlighted data point):
-   hovering the card sends out one ring from the dot, like a location ping. */
-.accent-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: inherit;
-  opacity: 0;
-}
-.group:hover .accent-dot::after,
-.group:focus-visible .accent-dot::after {
-  animation: ping 900ms var(--ease-out) 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .group:hover .accent-dot::after,
-  .group:focus-visible .accent-dot::after {
-    animation: none;
-  }
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--m-press);
 }
