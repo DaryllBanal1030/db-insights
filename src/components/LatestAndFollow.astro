@@ -2,9 +2,10 @@
 /* =============================================================================
    LatestAndFollow.astro — home section 01: the newest post, then follow links.
    =============================================================================
-   The newest post leads, big, with its map (FeaturedPost). Under it, the
-   next few posts (PostList) beside where to follow (FollowLinks); when the
-   featured post is the only one, the follow links take the full width.
+   The newest three posts lead, big, in a switcher (LatestShowcase: tabs
+   over one large card with its map). Under it, the next three posts
+   (PostList) beside where to follow (FollowLinks); with nothing left for
+   the list, the follow links take the full width.
    With no posts on the site yet, LatestPosts shows the launch note instead.
 
    The title says "Coming Mon Nov 23, 2026" while the newest post is still
@@ -12,14 +13,18 @@
 ============================================================================= */
 
 import Section from "./Section.astro";
-import FeaturedPost from "./FeaturedPost.astro";
+import LatestShowcase from "./LatestShowcase.astro";
 import PostList from "./PostList.astro";
 import LatestPosts from "./LatestPosts.astro";
 import FollowLinks from "./FollowLinks.astro";
 import { formatDate, getPosts, isUpcoming } from "../lib/posts";
 
-// Newest first (getPosts sorts), so `feature` is the newest post.
-const [feature, ...rest] = (await getPosts()).slice(0, 4);
+// Newest first (getPosts sorts). The newest three go in the switcher
+// (LatestShowcase), the next three in the list beside Follow along.
+const newest = (await getPosts()).slice(0, 6);
+const showcase = newest.slice(0, 3);
+const [feature] = showcase;
+const rest = newest.slice(3);
 const title =
   feature && isUpcoming(feature)
     ? `Coming ${formatDate(feature.data.date)}`
@@ -28,7 +33,7 @@ const followWide = Boolean(feature) && rest.length === 0;
 ---
 
 <Section id="latest" index={1} label="latest posts" title={title}>
-  {feature && <FeaturedPost post={feature} />}
+  {feature && <LatestShowcase posts={showcase} />}
   <div class:list={["grid gap-4 lg:grid-cols-5", feature && "mt-4"]}>
     {
       !feature ? (

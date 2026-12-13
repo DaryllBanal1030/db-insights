@@ -1,0 +1,118 @@
+---
+/* =============================================================================
+   LatestShowcase.astro — the newest posts as one big card with a switcher.
+   =============================================================================
+   Home section 01. A row of tabs ("Map Breakdown #3", "Data Story #2",
+   "Map Breakdown #2") switches the big card (FeaturedPost) between the
+   newest posts, so a first-time visitor sees several maps and charts on the
+   first scroll, not one. Pattern from tasteskill.dev's tabbed preview
+   under its hero (benchmark, Dec 13, 2026).
+
+   Click or keyboard only: it never moves on its own (no autoplay, no
+   timer). Arrow keys move between tabs, as tabs should. Without script,
+   every post is shown, one under the other (the <noscript> style).
+   With one post there are no tabs, just the card.
+============================================================================= */
+
+import FeaturedPost from "./FeaturedPost.astro";
+import { formatLabel, type Post } from "../lib/posts";
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const labels = await Promise.all(posts.map(formatLabel)); // "Map Breakdown #3"
+const many = posts.length > 1;
+---
+
+<div data-showcase>
+  {
+    many && (
+      <div
+        role="tablist"
+        aria-label="Newest posts"
+        class="mb-3 flex flex-wrap gap-1 rounded-xl border border-border bg-surface p-1 sm:inline-flex"
+      >
+        {posts.map((post, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`showcase-tab-${i}`}
+            aria-controls={`showcase-panel-${i}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+            data-showcase-tab
+            class="showcase-tab min-h-11 rounded-lg px-3 text-sm font-medium text-muted transition-colors duration-150 hover:text-text"
+          >
+            {labels[i]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  {
+    posts.map((post, i) => (
+      <div
+        id={`showcase-panel-${i}`}
+        role={many ? "tabpanel" : undefined}
+        aria-labelledby={many ? `showcase-tab-${i}` : undefined}
+        data-showcase-panel
+        hidden={i > 0}
+        class="showcase-panel"
+      >
+        <FeaturedPost post={post} />
+      </div>
+    ))
+  }
+</div>
+
+<noscript>
+  <style>
+    [data-showcase] [role="tablist"] { display: none; }
+    [data-showcase-panel][hidden] { display: block; margin-top: 1rem; }
+  </style>
+</noscript>
+
+<style>
+  /* The chosen tab: a white pill on the surface, ink text (the brand's
+     navy); the others muted. Colour only, so nothing moves. */
+  .showcase-tab[aria-selected="true"] {
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+</style>
+
+<script>
+  // Tabs: click or keyboard switches the panel. Nothing runs on a timer.
+  document.querySelectorAll<HTMLElement>("[data-showcase]").forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-showcase-tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-showcase-panel]")];
+    if (tabs.length < 2) return;
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+      });
+      if (focus) tabs[index].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(i));
+      tab.addEventListener("keydown", (e) => {
+        const last = tabs.length - 1;
+        const next =
+          e.key === "ArrowRight" ? (i === last ? 0 : i + 1)
+          : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1)
+          : e.key === "Home" ? 0
+          : e.key === "End" ? last
+          : -1;
+        if (next < 0) return;
+        e.preventDefault();
+        select(next, true);
+      });
+    });
+  });
+</script>

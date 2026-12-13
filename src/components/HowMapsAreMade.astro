@@ -1,0 +1,127 @@
+---
+/* =============================================================================
+   HowMapsAreMade.astro — home: "How every map is made", in four steps.
+   =============================================================================
+   Proof that every map is Daryll's own work (BRAND-GUIDE.md: "Every
+   published map is made by Daryll"), shown on one real case, Map Breakdown
+   #3 (the NTA map). Each card holds a small real piece of that step:
+     1 Python      rows of the dataset he built (data/lgu_nta_share.csv)
+     2 QGIS        his 1 km grid (data/nta_class.tif, coloured by band)
+     3 Blender     a crop of the raw render (render/crop-metro.png)
+     4 PowerPoint  the labelled final slide (slide 1 of the deck)
+   The step texts are slide 6 of DBInsights-post05.pdf ("Free data, four
+   tools"). Pattern from tasteskill.dev's "How your agent works" cards
+   (benchmark, Dec 13, 2026).
+
+   If that post ever leaves the site, the section is left out.
+============================================================================= */
+
+import Section from "./Section.astro";
+import { getPosts, urlOf } from "../lib/posts";
+
+const POST_ID = "2026-12-12-towns-run-on-national-taxes";
+const post = (await getPosts()).find((p) => p.id === POST_ID);
+
+// Four real rows from the dataset (data/lgu_nta_share.csv), as built.
+const rows = [
+  { lgu: "Adams", type: "Municipality", nta: "98.0%", band: "90%+" },
+  { lgu: "Bacarra", type: "Municipality", nta: "78.1%", band: "70–79%" },
+  { lgu: "Badoc", type: "Municipality", nta: "86.4%", band: "80–89%" },
+  { lgu: "Bangui", type: "Municipality", nta: "74.8%", band: "70–79%" },
+];
+
+const steps = [
+  {
+    tool: "Python",
+    text: "Worked out the NTA's share of each LGU's income and sorted all 1,627 into 5 bands.",
+    img: null,
+    alt: "",
+  },
+  {
+    tool: "QGIS",
+    text: "Joined the bands to the PSA/NAMRIA boundaries and turned them into a 1 km grid.",
+    img: "/img/making/step-grid.webp",
+    alt: "Flat map of the Philippines as a 1 km grid, each cell coloured by its city or municipality's share of income from the NTA, gold where it is under half",
+  },
+  {
+    tool: "Blender",
+    text: "Raised 312,806 columns, one per square kilometer of land, taller where an LGU funds more of itself.",
+    img: "/img/making/step-render.webp",
+    alt: "Close-up of the 3D render over Luzon: teal and grey columns, with tall gold blocks where towns raise most of their own money",
+  },
+  {
+    tool: "PowerPoint",
+    text: "Labels, callouts and the final layout.",
+    img: "/img/making/step-labels.webp",
+    alt: "The finished map with its callouts for Metro Manila, Limay, Caluya and Malay, and its legend of NTA bands",
+  },
+];
+---
+
+{
+  post && (
+    <Section id="how-its-made" index={2} label="how it's made" title="How every map is made">
+      <p class="-mt-2 mb-6 max-w-2xl text-muted">
+        Every map here is made by Daryll from public data. This is
+        Map Breakdown #3, step by step.
+      </p>
+      <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, i) => (
+          <li class="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
+            {step.img ? (
+              <div class="map-frame m-3 p-1.5!">
+                <img
+                  src={step.img}
+                  alt={step.alt}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[4/5] w-full rounded-lg bg-white object-contain"
+                />
+              </div>
+            ) : (
+                // The data step: real rows from the dataset, as live text,
+                // in one white box (the same size as the pictures' frames).
+                <div class="m-3 flex aspect-[4/5] flex-col rounded-[0.875rem] border border-border bg-white p-3 font-mono text-[0.6875rem] leading-snug text-text">
+                  <p class="mb-2 truncate text-faint">lgu_nta_share.csv</p>
+                  <table class="w-full border-collapse">
+                    <thead>
+                      <tr class="text-left text-faint">
+                        <th class="pb-1 font-normal">LGU</th>
+                        <th class="pb-1 text-right font-normal">From NTA</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => (
+                        <tr class="border-t border-hairline">
+                          <td class="py-1.5">
+                            {row.lgu}
+                            <span class="block text-faint">{row.band}</span>
+                          </td>
+                          <td class="py-1.5 text-right align-top">{row.nta}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p class="mt-auto text-faint">1,642 rows · 1,627 with data</p>
+                </div>
+            )}
+            <div class="flex flex-1 flex-col px-5 pb-5 pt-2">
+              <p class="flex items-center gap-2 font-display text-xs font-semibold text-faint">
+                <span class="grid h-6 w-6 place-items-center rounded-full bg-accent text-[0.6875rem] text-on-accent">
+                  {i + 1}
+                </span>
+                Step {i + 1}
+              </p>
+              <h3 class="mt-2 text-lg font-bold tracking-tight">{step.tool}</h3>
+              <p class="mt-1 text-sm text-muted">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <a href={urlOf(post)} class="group mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-text">
+        <span class="link-draw">See the finished map</span>
+        <span class="transition-transform duration-150 group-hover:translate-x-[3px]" aria-hidden="true">→</span>
+      </a>
+    </Section>
+  )
+}

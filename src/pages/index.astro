@@ -17,6 +17,8 @@ import Hero from "../components/Hero.astro";
 import SectionCards from "../components/SectionCards.astro";
 import LatestAndFollow from "../components/LatestAndFollow.astro";
 import AboutTeaser from "../components/AboutTeaser.astro";
+import HowMapsAreMade from "../components/HowMapsAreMade.astro";
+import ClosingStatement from "../components/ClosingStatement.astro";
 ---
 
 <BaseLayout>
@@ -26,9 +28,15 @@ import AboutTeaser from "../components/AboutTeaser.astro";
   <!-- 01 — The newest post with its map, then the follow links. -->
   <LatestAndFollow />
 
-  <!-- 02 — The sections: live ones as cards, the 2027 ones as one line each. -->
+  <!-- 02 — How every map is made: four steps, on one real map. -->
+  <HowMapsAreMade />
+
+  <!-- 03 — The sections: live ones as cards, the 2027 ones as one line each. -->
   <SectionCards />
 
-  <!-- 03 — About Daryll: one card linking to /about. -->
+  <!-- 04 — About Daryll: one card linking to /about. -->
   <AboutTeaser />
+
+  <!-- The closing line, set large: the weekly rhythm and Follow. -->
+  <ClosingStatement />
 </BaseLayout>
