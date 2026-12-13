@@ -3,9 +3,9 @@
    FeaturedPost.astro — the newest post, big, with its map. Home section 02.
    =============================================================================
    The maps are the work, so the newest one leads the home page after the
-   hero: the cover in a map frame (global.css `.map-frame`) beside a large
-   title. Phone: the map on top, full width. sm and up: map left (5/12),
-   words right (7/12), centred against the map.
+   hero: the cover flush in the card, on white, beside a large title.
+   Phone: the map on top, full width. sm and up: map left in a fixed
+   column (16rem, 22rem from lg), words right, centred against the map.
 
    The cover is shown whole (object-contain), never cropped: fine for the
    tall map renders, essential for charts, whose edges carry the numbers.
@@ -17,13 +17,11 @@
 
 import SubBrandTag from "./SubBrandTag.astro";
 import PostTitle from "./PostTitle.astro";
-import { SECTIONS } from "../lib/hub";
 import {
   accentStyleOf,
   formatDate,
   formatLabel,
   isUpcoming,
-  sectionOf,
   tagOf,
   urlOf,
   type Post,
@@ -35,7 +33,6 @@ interface Props {
 
 const { post } = Astro.props;
 const tag = tagOf(post);
-const section = SECTIONS[sectionOf(post)];
 const label = await formatLabel(post); // "Map Breakdown #1"
 ---
 
@@ -43,39 +40,37 @@ const label = await formatLabel(post); // "Map Breakdown #1"
   href={urlOf(post)}
   class:list={[
     "card-lift group grid overflow-hidden rounded-2xl border border-border bg-surface",
-    post.data.cover && "sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:items-center",
+    // Cover column a fixed width (the cover is 4:5), text takes the rest.
+    post.data.cover && "sm:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]",
   ]}
   style={accentStyleOf(post)}
 >
   {
     post.data.cover && (
-      <span class="map-frame m-3 sm:m-4">
-        <span class="zoom-frame">
-          <img
-            src={post.data.cover}
-            alt=""
-            decoding="async"
-            class="aspect-[4/5] w-full bg-white object-contain"
-          />
-        </span>
+      // The cover sits flush in the card (no frame inside the card), on
+      // white, with a hairline where it meets the text.
+      <span class="zoom-frame rounded-none! border-b border-hairline bg-white sm:border-b-0 sm:border-r">
+        <img
+          src={post.data.cover}
+          alt=""
+          decoding="async"
+          class="aspect-[4/5] h-full w-full bg-white object-contain p-2"
+        />
       </span>
     )
   }
-  <span class="flex flex-col px-5 pb-6 pt-3 sm:py-8 sm:pl-4 sm:pr-8 lg:py-10">
-    <!-- A short bar in the post's Sub-brand Accent, as on the section pages. -->
-    <span
-      class:list={["h-1 w-10 rounded-full", tag ? tag.barClass : section.barClass]}
-      aria-hidden="true"
-    ></span>
-    <span class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-faint sm:text-sm">
+  <span class="flex flex-col justify-center p-5 sm:p-8 lg:p-10">
+    <span class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-faint sm:text-sm">
       <SubBrandTag section={tag} />
-      <span>{label}</span>
-      <span aria-hidden="true">·</span>
-      <time datetime={post.data.date.toISOString()}>
-        {isUpcoming(post) ? "Coming " : ""}{formatDate(post.data.date)}
-      </time>
+      <span class="inline-flex items-center gap-x-2 whitespace-nowrap">
+        <span>{label}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.data.date.toISOString()}>
+          {isUpcoming(post) ? "Coming " : ""}{formatDate(post.data.date)}
+        </time>
+      </span>
     </span>
-    <h3 class="mt-4 text-balance text-xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">
+    <h3 class="mt-4 max-w-xl text-balance text-xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">
       <PostTitle title={post.data.title} />
     </h3>
     <span class="mt-3 block max-w-prose text-muted sm:text-lg">{post.data.summary}</span>

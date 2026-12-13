@@ -34,34 +34,38 @@ const labels = await Promise.all(posts.map(formatLabel));
       <li>
         <a
           href={urlOf(post)}
-          class="card-lift group flex gap-4 rounded-2xl border border-border bg-surface p-3 sm:gap-5 sm:p-4"
+          class="card-lift group flex overflow-hidden rounded-2xl border border-border bg-surface"
           style={accentStyleOf(post)}
         >
           {post.data.cover && (
             // The thumbnail is decorative here: the title next to it names
             // the post, so alt="" keeps screen readers from reading it twice.
-            <span class="map-frame w-24 shrink-0 self-start sm:w-36">
-              <span class="zoom-frame">
-                <img
-                  src={post.data.cover}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  class="aspect-[4/5] w-full bg-white object-contain"
-                />
-              </span>
+            // Flush on the card's left edge, on white, like the featured
+            // cover; a hairline where it meets the text.
+            <span class="zoom-frame w-20 shrink-0 rounded-none! border-r border-hairline bg-white sm:w-32">
+              <img
+                src={post.data.cover}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="aspect-[4/5] h-full w-full bg-white object-contain p-1.5"
+              />
             </span>
           )}
-          <span class="flex min-w-0 flex-1 flex-col py-1">
+          <span class="flex min-w-0 flex-1 flex-col justify-center p-3.5 sm:p-4 sm:px-5">
             <span class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-faint">
               <SubBrandTag section={tagOf(post)} />
-              <span>{labels[i]}</span>
-              <span aria-hidden="true">·</span>
-              {/* <time datetime> gives machines the exact date; people see the nice one. */}
-              <time datetime={post.data.date.toISOString()}>
-                {isUpcoming(post) ? "Coming " : ""}
-                {formatDate(post.data.date)}
-              </time>
+              {/* Label and date stay together, so a narrow card never
+                  starts a line with the "·". */}
+              <span class="inline-flex flex-wrap items-center gap-x-2 min-[360px]:flex-nowrap min-[360px]:whitespace-nowrap">
+                <span>{labels[i]}</span>
+                <span aria-hidden="true">·</span>
+                {/* <time datetime> gives machines the exact date; people see the nice one. */}
+                <time datetime={post.data.date.toISOString()}>
+                  {isUpcoming(post) ? "Coming " : ""}
+                  {formatDate(post.data.date)}
+                </time>
+              </span>
             </span>
             <Heading class="mt-2 text-balance text-base font-bold tracking-tight sm:text-lg">
               <PostTitle title={post.data.title} />
