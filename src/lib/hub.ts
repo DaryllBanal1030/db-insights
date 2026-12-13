@@ -55,6 +55,9 @@ export interface Section {
    */
   tagClass: string;
   barClass: string;
+  /** No longer published (Field Notes, archived Dec 9, 2026): left out of
+   *  the nav, the home page and the built pages. */
+  archived?: boolean;
 }
 
 export const SECTIONS: Record<SectionKey, Section> = {
@@ -63,7 +66,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
     path: "/spatial",
     name: "DBSpatial",
     focus: "Geospatial work: maps, location data and places in the Philippines.",
-    formats: ["Map Breakdowns", "Map Reels"],
+    formats: ["Map Stories", "Map Breakdowns"],
     phase: 1,
     starts: "Mon Nov 23, 2026",
     startsOn: "2026-11-23",
@@ -112,6 +115,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
   },
   notes: {
     key: "notes",
+    archived: true,
     path: "/notes",
     name: "Field Notes",
     focus: "Short first-person stories and lessons from Daryll's analyst work.",
@@ -134,6 +138,7 @@ export const SECTION_LIST: Section[] = SECTION_KEYS.map((key) => SECTIONS[key]);
 
 /** The Post Formats a post can use (see CONTEXT.md "Post Formats"). */
 export const FORMATS = [
+  "Map Story",
   "Map Breakdown",
   "Map Reel",
   "Data Story",
@@ -149,6 +154,9 @@ export type Format = (typeof FORMATS)[number];
  * through the optional `subBrand` field (e.g. a DBSpatial Field Note).
  */
 export const FORMAT_SECTION: Record<Format, SectionKey> = {
+  // A Map Story is a map with its data slides in one post (DBSpatial and
+  // DBAnalytics together); it lives under DBSpatial, where its map leads.
+  "Map Story": "spatial",
   "Map Breakdown": "spatial",
   "Map Reel": "spatial",
   "Data Story": "analytics",
@@ -166,18 +174,23 @@ export interface WeeklySlot {
   format: string;
   /** Which section's tag to show; null = Masterbrand ("DB Insights"). */
   section: SectionKey | null;
+  /** A second tag, for a post that is two Sub-brands in one (a Map Story:
+   *  DBSpatial map + DBAnalytics data). */
+  also?: SectionKey;
   note?: string;
 }
 
 /**
- * Mon / Wed / Fri, posted 7:30–8:00 AM Manila time. Monday and Wednesday
- * never change; Friday is the Flex Slot, which changes by Phase. Update the
- * Friday row when Phase 2 starts (Field Note / Build Log).
+ * Tuesday and Thursday, posted 7:30–8:00 AM Manila time (BRAND-GUIDE.md
+ * "Weekly slots", from Dec 10, 2026; CONTEXT.md "Weekly Rhythm"). Both are
+ * Map Stories: the map (DBSpatial) and its data slides (DBAnalytics) in one
+ * post. Tuesday carries the theme's main map; Thursday zooms in one level,
+ * or runs a Data Story when no map is ready. (Replaced Mon Map Breakdown /
+ * Wed Data Story / Fri Field Note; Field Notes are archived.)
  */
 export const WEEKLY_SLOTS: WeeklySlot[] = [
-  { day: "Mon", format: "Map Breakdown", section: "spatial" },
-  { day: "Wed", format: "Data Story", section: "analytics" },
-  { day: "Fri", format: "Field Note", section: null },
+  { day: "Tue", format: "Map Story", section: "spatial", also: "analytics", note: "The theme's main map" },
+  { day: "Thu", format: "Map Story", section: "spatial", also: "analytics", note: "A zoom-in, or a Data Story" },
 ];
 
 export const POST_TIME = "7:30 AM Manila";
@@ -336,5 +349,5 @@ const joinAnd = (items: string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 export const RHYTHM = {
   days: joinAnd(WEEKLY_SLOTS.map((s) => DAY_NAMES[s.day] ?? s.day)),
-  formats: joinAnd(WEEKLY_SLOTS.map((s) => plural(s.format))),
+  formats: joinAnd([...new Set(WEEKLY_SLOTS.map((s) => plural(s.format)))]),
 };

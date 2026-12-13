@@ -30,11 +30,11 @@ const toLink = (section: (typeof SECTION_LIST)[number]) => ({
   dot: section.barClass,
 });
 const links = [
-  ...SECTION_LIST.filter((s) => hasStarted(s.startsOn)).map(toLink),
+  ...SECTION_LIST.filter((s) => !s.archived && hasStarted(s.startsOn)).map(toLink),
   { href: "/about", label: "About", dot: null },
 ];
 // Not started yet: only in the phone menu, under a small label.
-const laterSections = SECTION_LIST.filter((s) => !hasStarted(s.startsOn));
+const laterSections = SECTION_LIST.filter((s) => !s.archived && !hasStarted(s.startsOn));
 const laterLinks = laterSections.map(toLink);
 const laterYears = [...new Set(laterSections.map((s) => s.startsOn.slice(0, 4)))].join(" and ");
 

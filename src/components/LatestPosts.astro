@@ -7,7 +7,7 @@
    date, "live on LinkedIn, archive coming soon" after it (hasStarted()).
 ============================================================================= */
 
-import { BRAND, FOLLOW_LINKS, hasStarted } from "../lib/hub";
+import { BRAND, FOLLOW_LINKS, RHYTHM, hasStarted } from "../lib/hub";
 import NewTabNote from "./NewTabNote.astro";
 const launched = hasStarted(BRAND.launchOn);
 const linkedin = FOLLOW_LINKS.find((link) => link.platform === "LinkedIn")!;
@@ -20,11 +20,11 @@ const linkedin = FOLLOW_LINKS.find((link) => link.platform === "LinkedIn")!;
         Archive coming soon
       </p>
       <p class="mt-2 text-balance font-display text-xl font-bold tracking-tight">
-        New posts go up on LinkedIn every Monday, Wednesday and Friday.
+        New posts go up on LinkedIn every {RHYTHM.days}.
       </p>
       <p class="mt-2 text-sm text-muted">
-        Map Breakdowns, Data Stories and Field Notes will be collected here
-        soon. Until then, catch them on LinkedIn.
+        {RHYTHM.formats} will be collected here soon. Until then, catch
+        them on LinkedIn.
       </p>
       <a
         href={linkedin.url}
@@ -45,8 +45,7 @@ const linkedin = FOLLOW_LINKS.find((link) => link.platform === "LinkedIn")!;
         The first post goes up on LinkedIn on {BRAND.launch}.
       </p>
       <p class="mt-2 text-sm text-muted">
-        After that, Map Breakdowns, Data Stories and Field Notes collect here
-        every Monday, Wednesday and Friday.
+        After that, {RHYTHM.formats} collect here every {RHYTHM.days}.
       </p>
     </div>
   )

@@ -3,8 +3,9 @@
    HowMapsAreMade.astro — home: "How every map is made", in four steps.
    =============================================================================
    Proof that every map is Daryll's own work (BRAND-GUIDE.md: "Every
-   published map is made by Daryll"), shown on one real case, Map Breakdown
-   #3 (the NTA map). Each card holds a small real piece of that step:
+   published map is made by Daryll"), shown on one real case: the
+   national tax share map (post 05, the first Map Story). Each card holds
+   a small real piece of that step:
      1 Python      rows of the dataset he built (data/lgu_nta_share.csv)
      2 QGIS        his 1 km grid (data/nta_class.tif, coloured by band)
      3 Blender     a crop of the raw render (render/crop-metro.png)
@@ -17,10 +18,11 @@
 ============================================================================= */
 
 import Section from "./Section.astro";
-import { getPosts, urlOf } from "../lib/posts";
+import { formatLabel, getPosts, urlOf } from "../lib/posts";
 
 const POST_ID = "2026-12-12-towns-run-on-national-taxes";
 const post = (await getPosts()).find((p) => p.id === POST_ID);
+const label = post ? await formatLabel(post) : ""; // "Map Story #1"
 
 // Four real rows from the dataset (data/lgu_nta_share.csv), as built.
 const rows = [
@@ -63,7 +65,7 @@ const steps = [
     <Section id="how-its-made" index={2} label="how it's made" title="How every map is made">
       <p class="-mt-2 mb-6 max-w-2xl text-muted">
         Every map here is made by Daryll from public data. This is
-        Map Breakdown #3, step by step.
+        {label}, step by step.
       </p>
       <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, i) => (

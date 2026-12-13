@@ -12,8 +12,9 @@
    itself is the <h2>. Either way each section has exactly one <h2>.
 
    `<slot />` is where the section's actual content goes — this is the Astro
-   equivalent of children/props.children. (Sections used to fade in on
-   scroll; since Dec 13, 2026 nothing moves on scroll.)
+   equivalent of children/props.children. `data-section`: the whole section
+   enters as one piece the first time it scrolls into view (global.css,
+   SECTIONS ENTER); its cards never move one by one.
 ============================================================================= */
 
 interface Props {
@@ -30,7 +31,7 @@ const markerClass =
   "font-display text-xs font-semibold uppercase tracking-[0.2em] text-faint";
 ---
 
-<section id={id} class:list={["scroll-mt-20", className]}>
+<section id={id} class:list={["scroll-mt-20", className]} data-section>
   <div class="mx-auto max-w-6xl px-6 py-12 sm:py-16">
     {
       title ? (

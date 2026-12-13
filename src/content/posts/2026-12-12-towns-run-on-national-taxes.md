@@ -1,5 +1,7 @@
 ---
-# Post 05: Map Breakdown #3 (DBSpatial map + DBAnalytics numbers). Text as
+# Post 05: Map Story #1, the first Map Story (CONTEXT.md: it "replaced the separate
+# Map Breakdown and Data Story on Dec 9, 2026; post 05 ... is the first"):
+# DBSpatial map + DBAnalytics numbers. Text as
 # posted on LinkedIn on Sat Dec 12, 2026, 10:59 AM Manila (the caption file,
 # dbinsights-brand/posts/post-05/caption-nta.md, planned Tue Dec 15). Only the
 # formatting changed for the web (headings, the findings as a list, hashtags
@@ -14,7 +16,7 @@
 # Images: slides 1, 3, 4 and 5 of render/DBInsights-post05.pdf, as WebP.
 title: "Most towns in the Philippines run on national taxes"
 date: 2026-12-12
-format: "Map Breakdown"
+format: "Map Story"
 summary: "All 1,642 cities and municipalities mapped by how much of their 2025 income came from the National Tax Allotment, and the 65 that raise most of their own money."
 source: "Bureau of Local Government Finance, Statement of Receipts and Expenditures by LGU, FY2025 (preliminary); boundaries: PSA/NAMRIA (HDX COD-AB). NTA share of income = National Tax Allotment ÷ total current operating income. Map made in QGIS and Blender."
 sourceLine: "BLGF FY2025 (preliminary) · PSA/NAMRIA boundaries"

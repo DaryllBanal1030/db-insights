@@ -23,7 +23,8 @@ import { getPosts, statusOf } from "../../lib/posts";
 
 export function getStaticPaths() {
   // [{ params: { section: "spatial" } }, { params: { section: "analytics" } }, …]
-  return SECTION_KEYS.map((section) => ({ params: { section } }));
+  // Archived sections (Field Notes) get no page.
+  return SECTION_KEYS.filter((section) => !SECTIONS[section].archived).map((section) => ({ params: { section } }));
 }
 
 const section = SECTIONS[Astro.params.section as SectionKey];
@@ -52,7 +53,7 @@ const status = await statusOf(section);
           {section.name}
         </h1>
         <p class="mt-4 max-w-prose text-lg text-muted">{section.focus}</p>
-        <!-- Post Formats + status ("Live" / "First Data Story: Wed" / "From Jan 2027") as chips. The dots use the Sub-brand Accent
+        <!-- Post Formats + status ("Live" / "From Jan 2027") as chips. The dots use the Sub-brand Accent
              (white/navy ink for Field Notes): it shows what the page is about. -->
         <ul class="mt-5 flex flex-wrap gap-2 text-sm">
           {

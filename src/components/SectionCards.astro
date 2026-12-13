@@ -4,7 +4,7 @@
    =============================================================================
    The live sections get the cards; the later ones get one quiet line each,
    so the home page talks about this week, not 2027:
-     - DBSpatial, DBAnalytics and Field Notes (live from launch) are cards:
+     - DBSpatial and DBAnalytics (live from launch) are cards:
        Sub-brand Tag + status chip, the name, one line on what it covers,
        its Post Formats, and an arrow. Each has a faint dot-grid texture with
        ONE dot in its Sub-brand Accent (a highlighted data point, which is
@@ -12,8 +12,8 @@
      - DBAutomate and DBLearning sit under "Coming in 2027", one line each
        with their dot, name, Post Format and start month, linking to their
        pages. (This replaced the big DBLearning band, Nov 22, 2026.)
-   Phone: one column. sm (640px+): two columns, Field Notes full width.
-   lg (1024px+): three columns.
+   Phone: one column. sm (640px+): two columns. (Field Notes had a third
+   card until it was archived, Dec 9, 2026.)
 
    The status chip reads "Live" (has a post), "First Data Story: Wed" (started,
    first post not up yet) or "From Jan 2027" (statusOf in posts.ts), never
@@ -29,11 +29,10 @@ import { getPosts, isUpcoming, statusOf } from "../lib/posts";
 const cards: { key: SectionKey; span: string }[] = [
   { key: "spatial", span: "" },
   { key: "analytics", span: "" },
-  { key: "notes", span: "sm:col-span-2 lg:col-span-1" },
 ];
 // The rest, one line each. Once a section's start date passes, it would read
 // "Live"; move it up into `cards` then.
-const later = SECTION_LIST.filter((s) => s.phase > 1);
+const later = SECTION_LIST.filter((s) => s.phase > 1 && !s.archived);
 // The heading year comes from the data, e.g. "Coming in 2027".
 const laterYears = [...new Set(later.map((s) => s.startsOn.slice(0, 4)))].join(" and ");
 // Status of every section, worked out once (it counts each section's posts).
@@ -59,7 +58,7 @@ const covers = Object.fromEntries(
   label="the sections"
   title="Pick your corner of PH data"
 >
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="grid gap-4 sm:grid-cols-2">
     {
       cards.map(({ key, span }) => {
         const section = SECTIONS[key];

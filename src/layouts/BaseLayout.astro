@@ -134,5 +134,35 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <!-- Site-wide footer. -->
     <Footer />
 
+    <!--
+      Sections enter on scroll: each [data-section] gets `is-in` the first
+      time its top is 40px into the screen (so whatever shows on the first
+      screen is in at once), and the CSS (global.css, SECTIONS
+      ENTER) lets it rise in as one piece. Only when motion is on: without
+      .reveal-enabled the sections were never hidden.
+    -->
+    <script>
+      const root = document.documentElement;
+      const sections = document.querySelectorAll("[data-section]");
+      if (root.classList.contains("reveal-enabled")) {
+        if (!("IntersectionObserver" in window)) {
+          sections.forEach((s) => s.classList.add("is-in"));
+        } else {
+          const io = new IntersectionObserver(
+            (entries) => {
+              for (const e of entries) {
+                if (e.isIntersecting) {
+                  e.target.classList.add("is-in");
+                  io.unobserve(e.target);
+                }
+              }
+            },
+            { threshold: 0, rootMargin: "0px 0px -40px 0px" },
+          );
+          sections.forEach((s) => io.observe(s));
+        }
+      }
+    </script>
+
   </body>
 </html>

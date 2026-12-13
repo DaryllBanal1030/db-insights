@@ -152,7 +152,10 @@ const hasPhoto = existsSync("public/daryll.jpg");
                   Today
                 </span>
               </span>
-              <SubBrandTag section={slot.section ? SECTIONS[slot.section] : null} />
+              <span class="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
+                <SubBrandTag section={slot.section ? SECTIONS[slot.section] : null} />
+                {slot.also && <SubBrandTag section={SECTIONS[slot.also]} />}
+              </span>
             </li>
           ))
         }

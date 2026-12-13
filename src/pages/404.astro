@@ -34,7 +34,7 @@ import { BRAND, SECTION_LIST } from "../lib/hub";
     <!-- One link per section, each with its Sub-brand Accent dot. -->
     <ul class="mt-10 grid gap-3 sm:grid-cols-2">
       {
-        SECTION_LIST.map((section) => (
+        SECTION_LIST.filter((section) => !section.archived).map((section) => (
           <li>
             <a
               href={section.path}

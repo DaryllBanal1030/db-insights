@@ -3,8 +3,9 @@
    ClosingStatement.astro — the home page's closing line, set large.
    =============================================================================
    One big sentence from the weekly rhythm ("A new map of the Philippines
-   every Monday."), its last words in the highlighter, then the rest of the
-   week and the Follow button. Pattern from tasteskill.dev's "Try this
+   every Tuesday."), its last words in the highlighter, then the rest of the
+   week ("A zoom-in, or a Data Story, every Thursday") and the Follow
+   button. Pattern from tasteskill.dev's "Try this
    brief" closing (benchmark, Dec 13, 2026).
 
    Beside it, the three newest map covers, small and framed, each linking
@@ -13,7 +14,7 @@
    section is labelled for screen readers instead. The maps come first in
    the markup (on the right from lg up), so on a phone the section ends on
    its Follow button. Wording comes from
-   WEEKLY_SLOTS in src/lib/hub.ts; covers from the newest Map Breakdowns.
+   WEEKLY_SLOTS in src/lib/hub.ts; covers from the newest DBSpatial posts (Map Stories and Map Breakdowns).
 ============================================================================= */
 
 import { FOLLOW_LINKS, POST_TIME, WEEKLY_SLOTS } from "../lib/hub";
@@ -21,17 +22,19 @@ import NewTabNote from "./NewTabNote.astro";
 import { getPosts, isUpcoming, plainTitle, urlOf } from "../lib/posts";
 
 const linkedin = FOLLOW_LINKS.find((link) => link.platform === "LinkedIn")!;
-const DAYS: Record<string, string> = { Mon: "Monday", Wed: "Wednesday", Fri: "Friday" };
+const DAYS: Record<string, string> = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sun: "Sunday" };
 const [first, ...others] = WEEKLY_SLOTS;
-// "Data Story every Wednesday, Field Note every Friday"
-const rest = others.map((s) => `${s.format} every ${DAYS[s.day] ?? s.day}`).join(", ");
+// "A zoom-in, or a Data Story, every Thursday" (from each later slot's note)
+const rest = others
+  .map((s) => `${s.note ?? s.format}${s.note ? "," : ""} every ${DAYS[s.day] ?? s.day}`)
+  .join(", ");
 // The three newest published Map Breakdowns that have a cover.
 const maps = (await getPosts("spatial"))
   .filter((post) => !isUpcoming(post) && post.data.cover)
   .slice(0, 3);
 ---
 
-<section id="every-week" class="scroll-mt-20 border-t border-hairline" aria-label="Every week on LinkedIn">
+<section id="every-week" class="scroll-mt-20 border-t border-hairline" aria-label="Every week on LinkedIn" data-section>
   <div class="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:py-24 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
     {
       maps.length > 0 && (

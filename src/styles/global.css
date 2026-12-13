@@ -526,6 +526,24 @@ mark.insight {
   animation: draw-stroke 700ms var(--ease-out) 350ms backwards;
 }
 
+/* ---- SECTIONS ENTER ON SCROLL ----------------------------------------------
+   Each section below the hero (`data-section`, set in Section.astro and
+   ClosingStatement.astro) comes in as ONE piece the first time it scrolls
+   into view: it rises 24px and fades in over 600ms. Only the section moves,
+   never its cards or rows one by one (Daryll, Dec 13, 2026: "interactive
+   per section per scroll, not per element"). BaseLayout's script adds
+   `is-in`. Without script or with reduced motion (no .reveal-enabled),
+   every section is simply there. */
+.reveal-enabled [data-section] {
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 600ms var(--ease-out);
+}
+.reveal-enabled [data-section]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
 /* ---- 3. "Today" on the weekly card -----------------------------------------
    Hero.astro's script marks today's row (Manila time) on Mon / Wed / Fri:
    the row gets the ink border and a small "Today" badge with a still green
